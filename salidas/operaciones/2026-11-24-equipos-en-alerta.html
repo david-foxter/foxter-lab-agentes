@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equipos en alerta · Otto</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2430;--mut:#667085;--line:#e4e7ec;--up:#d9480f;--fail:#b42318;--warn:#e8a317;--ok:#2f6fdb;}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 48px}
+h1{margin:0 0 4px;font-size:26px}
+h2{font-size:17px;margin:0 0 12px}
+.sub{color:var(--mut);margin:0 0 20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+.kpis .card{margin:0}
+.kpi .v{font-size:30px;font-weight:700}
+.kpi .l{color:var(--mut);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.bar-row{display:grid;grid-template-columns:150px 1fr 60px;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.track{position:relative;height:16px;background:#f0f2f5;border-radius:4px}
+.zero{position:absolute;left:40%;top:-3px;bottom:-3px;width:1px;background:#98a2b3}
+.fill{position:absolute;top:0;bottom:0;border-radius:3px}
+.wide .bar-row{grid-template-columns:130px 1fr 96px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mut);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;font-weight:600;margin-right:3px}
+.t-up{background:#fde8dd;color:var(--up)}.t-f{background:#fde4e2;color:var(--fail)}.t-t{background:#fdf1d6;color:#8a5a00}
+.days{display:flex;gap:2px;align-items:flex-end;height:28px}
+.days span{width:9px;border-radius:2px 2px 0 0;background:#98a2b3}
+.days span.F{background:var(--fail)}.days span.T{background:var(--warn)}
+.legend{font-size:12px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+ol.c li{margin-bottom:10px}
+.foot{color:var(--mut);font-size:12px;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Equipos en alerta</h1>
+<p class="sub">Otto · Datos y operaciones · Últimos 7 días: 18–24 nov 2026. Referencia de consumo: 6–20 oct 2026. «Consumo disparado» = subida de más del 20 % sobre la referencia.</p>
+
+<div class="kpis">
+ <div class="card kpi"><div class="v">149</div><div class="l">equipos monitorizados revisados</div></div>
+ <div class="card kpi"><div class="v" style="color:var(--fail)">9</div><div class="l">equipos en alerta (6 %)</div></div>
+ <div class="card kpi"><div class="v" style="color:var(--up)">6</div><div class="l">con consumo disparado · subida media +31,4 %</div></div>
+ <div class="card kpi"><div class="v" style="color:var(--warn)">5</div><div class="l">con alarma: 7 «Fallo» y 3 «Temperatura alta»</div></div>
+</div>
+
+<div class="grid">
+ <div class="card">
+  <h2>Variación de consumo de los equipos en alerta</h2>
+  <div id="bars"></div>
+  <div class="legend">Línea gris = 0 %. <i style="background:var(--up)"></i>subida &gt;20 % <i style="background:var(--fail)"></i>bajada con alarma «Fallo»</div>
+ </div>
+ <div class="card">
+  <h2>Equipos en alerta por modelo</h2>
+  <div id="mod" class="wide"></div>
+  <div class="legend">% sobre los equipos monitorizados de cada modelo.</div>
+ </div>
+</div>
+
+<div class="card">
+ <h2>Detalle de los 9 equipos en alerta</h2>
+ <div class="tw"><table id="tab"></table></div>
+ <div class="legend">Últimos 7 días = consumo diario del 18 al 24 nov. <i style="background:#98a2b3"></i>sin alarma <i style="background:var(--warn)"></i>Temperatura alta <i style="background:var(--fail)"></i>Fallo</div>
+</div>
+
+<div class="card">
+ <h2>Conclusiones y acciones</h2>
+ <ol class="c">
+  <li><b>Dos equipos parecen parados.</b> EQ0412 (Ortega Partners Sant Boi) y EQ0253 (Brasseria La Vinya) dan «Fallo» los días 22, 23 y 24 y su consumo cae casi a cero (de 22 a 3–5 kWh y de 3 a 0,3–0,7 kWh). <br><b>Acción:</b> llamar hoy a los dos clientes y abrir visita urgente.</li>
+  <li><b>EQ0462 es el caso más grave de consumo.</b> Sube un +40,6 % y suma 2 alarmas de «Temperatura alta» seguidas (23 y 24 nov). EQ0658 también combina subida (+30,4 %) y temperatura alta el 24. <br><b>Acción:</b> programar revisión preventiva esta semana, empezando por EQ0462.</li>
+  <li><b>El AeroFlex X200 concentra el problema.</b> 6 de los 9 equipos en alerta son de este modelo (19,4 % de sus 31 equipos), y 5 de los 6 con consumo disparado. El resto de modelos no pasa del 6 %. <br><b>Acción:</b> revisar con el fabricante si hay un fallo de serie y priorizar el AeroFlex X200 en el plan de mantenimiento.</li>
+ </ol>
+ <p class="legend" style="margin:0">Nota: EQ0533 tuvo un «Fallo» aislado el 18 nov y después volvió a consumo normal. Basta con vigilarlo.</p>
+</div>
+
+<p class="foot">Fuente: datos/lecturas_equipos.csv (52.938 lecturas) y datos/equipos.csv (149 equipos monitorizados). Datos calculados el 24/11/2026.</p>
+</div>
+
+<script>
+const R=[
+ ["EQ0462","AeroFlex X200","Laboratori Rubí Badalona","Barcelonès",12.8,18.0,40.6,0,2,"18.6 16.8 16.2 15.5 19.0 18.9T 20.8T"],
+ ["EQ0141","AeroFlex X200","Hotel Portal Sant Cugat","Vallès Occidental",10.7,14.1,31.8,0,0,"14.7 14.0 14.0 14.3 13.9 14.0 13.8"],
+ ["EQ0658","AeroFlex X200","Llorens Arquitectes Cornellà","Baix Llobregat",8.3,10.9,30.4,0,1,"10.2 13.8 12.0 7.5 6.2 13.4 13.1T"],
+ ["EQ0677","Termalia AT40","Fisioteràpia Rubí El Prat","Baix Llobregat",26.1,34.0,30.2,0,0,"37.1 37.6 31.0 29.1 31.6 35.7 35.6"],
+ ["EQ0347","AeroFlex X200","Ortega Logística","Barcelonès",11.1,14.3,28.9,0,0,"15.5 14.5 17.1 11.5 7.7 17.0 17.1"],
+ ["EQ0190","AeroFlex X200","Ortega Consultors Barcelona","Barcelonès",5.3,6.7,26.7,0,0,"6.4 6.9 8.0 6.1 3.6 6.9 8.8"],
+ ["EQ0412","Polar Roof 30","Ortega Partners Sant Boi","Baix Llobregat",21.9,17.1,-22.0,3,0,"31.2 25.7 27.6 22.2 2.8F 4.8F 5.5F"],
+ ["EQ0253","Zefir Cassette 5","Brasseria La Vinya","Vallès Occidental",2.7,2.1,-23.7,3,0,"3.4 4.0 3.1 2.4 0.3F 0.6F 0.7F"],
+ ["EQ0533","AeroFlex X200","Hotel Brisa Alta","Vallès Occidental",15.0,13.4,-10.9,1,0,"3.1F 13.7 15.3 16.1 13.5 16.9 15.1"]
+];
+const M=[["AeroFlex X200",31,6],["Polar Roof 30",17,1],["Termalia AT40",28,1],["Zefir Cassette 5",29,1],["Nimbus VRF 8",28,0],["AeroFlex X100",16,0]];
+const f=n=>n.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
+// barras divergentes: escala -40..+60 -> cero en 40 %
+let b="";R.forEach(r=>{const s=r[6],w=Math.abs(s),left=s>=0?40:40-w,c=s>20?'var(--up)':'var(--fail)';
+ b+=`<div class="bar-row"><span>${r[0]} · ${r[1]}</span><div class="track"><div class="zero"></div><div class="fill" style="left:${left}%;width:${w}%;background:${c}"></div></div><span class="num">${s>0?'+':''}${f(s)} %</span></div>`});
+document.getElementById('bars').innerHTML=b;
+let m="";M.forEach(x=>{const p=x[2]/x[1]*100;
+ m+=`<div class="bar-row"><span>${x[0]}</span><div class="track"><div class="fill" style="left:0;width:${p/20*100}%;background:${x[2]?'var(--up)':'#c9ced6'}"></div></div><span class="num">${x[2]}/${x[1]} · ${f(p)} %</span></div>`});
+document.getElementById('mod').innerHTML=m;
+let t="<tr><th>Equipo</th><th>Modelo</th><th>Cliente</th><th>Zona</th><th>Ref. kWh/día</th><th>7 días kWh/día</th><th>Variación</th><th>Motivo</th><th>Últimos 7 días</th></tr>";
+R.forEach(r=>{const d=r[9].split(' ');const mx=Math.max(...d.map(parseFloat));
+ const sp=d.map(v=>{const a=v.slice(-1),k=/[FT]/.test(a)?a:'';return `<span class="${k}" style="height:${Math.max(2,parseFloat(v)/mx*28)}px" title="${v}"></span>`}).join('');
+ let tg=(r[6]>20?`<span class="tag t-up">Consumo +${f(r[6])} %</span>`:'')+(r[7]?`<span class="tag t-f">Fallo ×${r[7]}</span>`:'')+(r[8]?`<span class="tag t-t">Temp. alta ×${r[8]}</span>`:'');
+ t+=`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="n">${f(r[4])}</td><td class="n">${f(r[5])}</td><td class="n">${r[6]>0?'+':''}${f(r[6])} %</td><td>${tg}</td><td><div class="days">${sp}</div></td></tr>`});
+document.getElementById('tab').innerHTML=t;
+</script>
+</body>
+</html>
